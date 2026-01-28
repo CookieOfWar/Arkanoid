@@ -15,6 +15,11 @@ body {
 
 #game-container {
   position: relative;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 
 #game {
@@ -28,10 +33,10 @@ body {
 
 #ui {
   position: absolute;
-  top: 10px;
+  top: 200px;
   left: 10px;
-  color: #00ff00;
-  font-size: 18px;
+  color: #ffffff;
+  font-size: 64px;
   text-shadow: 0 0 10px rgba(0, 255, 0, 0.8);
   pointer-events: none;
 }
@@ -39,4 +44,14 @@ body {
 #score,
 #lives {
   margin-bottom: 5px;
+}
+
+#hint {
+  position: absolute;
+  top: 20px;
+  left: 10px;
+  color: #00ff00;
+  font-size: 12px;
+  text-shadow: 0 0 10px rgba(0, 255, 0, 0.8);
+  pointer-events: none;
 }

@@ -87,6 +87,8 @@ class ArkanoidGame {
       this.keys[e.key] = true;
       if (e.key === " " && (this.gameOver || this.gameWon)) {
         this.restart();
+      } else if (e.key === " " && !this.gameOver && !this.gameWon) {
+        this.paused = !this.paused;
       }
     });
 
@@ -266,42 +268,32 @@ class ArkanoidGame {
         }
         break;
       case "multiball":
-        console.log(this.balls);
-        const len = this.balls.length;
-        console.log(len);
+        const ball = this.balls[0];
+        let newBall1 = { ...this.standartBall };
+        let newBall2 = { ...this.standartBall };
 
-        for (let i = 0; i < len; i++) {
-          const ball = this.balls[i];
-          let newBall1 = { ...this.standartBall };
-          let newBall2 = { ...this.standartBall };
+        newBall1.dx =
+          (Math.random() * this.standartBall.standartSpeed * 2 -
+            this.standartBall.standartSpeed) /
+          2;
+        newBall2.dx =
+          (Math.random() * this.standartBall.standartSpeed * 2 -
+            this.standartBall.standartSpeed) /
+          2;
 
-          newBall1.dx = Math.min(
-            this.standartBall.standartSpeed,
-            ball.dx + this.standartBall.standartSpeed / 4,
-          );
-          newBall2.dx = Math.max(
-            -this.standartBall.standartSpeed,
-            ball.dx - this.standartBall.standartSpeed / 4,
-          );
+        newBall1.dy = ball.dy > 0 ? -ball.dy : ball.dy;
+        newBall1.dy += Math.random() * 0.2 - 0.1;
+        newBall2.dy = ball.dy > 0 ? -ball.dy : ball.dy;
+        newBall2.dy += Math.random() * 0.2 - 0.1;
 
-          newBall1.dy = ball.dy;
-          newBall2.dy = ball.dy;
+        newBall1.x = this.paddle.x + this.paddle.width / 2;
+        newBall2.x = this.paddle.x + this.paddle.width / 2;
 
-          newBall1.x = ball.x + 20;
-          newBall2.x = ball.x;
+        newBall1.y = this.paddle.y - 3 - newBall1.radius;
+        newBall2.y = this.paddle.y - 3 - newBall2.radius;
 
-          newBall1.y = ball.y;
-          newBall2.y = ball.y;
-
-          console.log("ball: ", ball);
-          console.log("newBall1: ", newBall1);
-          console.log("newBall2: ", newBall2);
-
-          this.balls.push(newBall1);
-          this.balls.push(newBall2);
-          console.log(this.balls);
-        }
-        //this.paused = true;
+        this.balls.push(newBall1);
+        this.balls.push(newBall2);
         break;
     }
   }
@@ -314,6 +306,7 @@ class ArkanoidGame {
     ball.y =
       this.brickOffsetTop +
       (this.brickHeight + this.brickPadding) * this.brickRowCount +
+      this.standartBall.radius +
       10;
     ball.dy = ball.standartSpeed;
     ball.dx = Math.round(
@@ -435,6 +428,16 @@ class ArkanoidGame {
         this.HEIGHT / 2 + 50,
       );
     }
+
+    if (this.paused) {
+      this.ctx.fillStyle = "rgba(0, 0, 0, 0.7)";
+      this.ctx.fillRect(0, 0, this.WIDTH, this.HEIGHT);
+
+      this.ctx.fillStyle = "#FFF";
+      this.ctx.font = "48px Courier New";
+      this.ctx.textAlign = "center";
+      this.ctx.fillText("ПАУЗА", this.WIDTH / 2, this.HEIGHT / 2);
+    }
   }
 
   updateUI() {
@@ -464,7 +467,7 @@ class ArkanoidGame {
     this.paddle.x = (this.WIDTH - this.paddle.width) / 2;
     this.paddle.width = 150;
     this.score = 0;
-    this.lives = 3;
+    this.lives = 4;
     this.gameOver = false;
     this.gameWon = false;
     this.powerUps = [];
