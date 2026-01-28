@@ -26,6 +26,7 @@ class ArkanoidGame {
       speed: 10,
       dx: 0,
     };
+    this.paddleNormalWidth = this.paddle.width;
 
     this.brickRowCount = 6;
     this.brickColumnCount = 11;
@@ -41,9 +42,9 @@ class ArkanoidGame {
       "#bebebe",
       "#ff0000",
       "#0000ff",
+      "#00ff00",
       "#ff9100",
       "#ff00ff",
-      "#00ff00",
       "#ffff00",
       "#9900ff",
     ];
@@ -58,12 +59,14 @@ class ArkanoidGame {
     this.paused = false;
 
     this.powerUps = [];
-    this.powerUpTypes = ["multiball"];
+    this.powerUpTypes = ["multiball", "expand", "slow"];
 
     this.keys = {};
     this.setupControls();
 
     this.animationId = null;
+
+    this.expantionTimer = null;
   }
 
   initBricks() {
@@ -251,9 +254,12 @@ class ArkanoidGame {
   activatePowerUp(type) {
     switch (type) {
       case "expand":
-        const normalWidth = this.paddle.width;
+        if (this.expantionTimer) {
+          clearTimeout(this.expantionTimer);
+        }
+        const normalWidth = this.paddleNormalWidth;
         this.paddle.width = Math.min(this.WIDTH / 4, this.paddle.width + 30);
-        setTimeout(() => {
+        this.expantionTimer = setTimeout(() => {
           this.paddle.width = normalWidth;
         }, 10000);
         break;
@@ -261,10 +267,7 @@ class ArkanoidGame {
       case "slow":
         for (let i = 0; i < this.balls.length; i++) {
           const ball = this.balls[i];
-          ball.standartSpeed *= 0.7;
-          setTimeout(() => {
-            ball.standartSpeed = ball.standartSpeed / 0.7;
-          }, 10000);
+          ball.multiplierSpeed -= 0.5;
         }
         break;
       case "multiball":
@@ -453,11 +456,14 @@ class ArkanoidGame {
       this.updatePowerUps();
     }
 
+    if (this.paused) cancelAnimationFrame(this.animationId);
+
     this.draw();
-    for (let i = 0; i < this.balls.length; i++) {
-      const ball = this.balls[i];
-      ball.multiplierSpeed = Math.min(5, ball.multiplierSpeed + 0.0001);
-    }
+    if (!this.paused)
+      for (let i = 0; i < this.balls.length; i++) {
+        const ball = this.balls[i];
+        ball.multiplierSpeed = Math.min(5, ball.multiplierSpeed + 0.0005);
+      }
     this.animationId = requestAnimationFrame(() => this.loop());
   }
 
